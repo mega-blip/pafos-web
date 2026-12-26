@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PaFosaNeBudet</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=5">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -26,13 +26,13 @@
             <h2>Категории</h2>
 
             <div class="categories">
-                <button class="category" onclick="showCategory('SMART')">
+                <button type="button" class="category" data-category="SMART">
                     <span>01</span>
                     <strong>SMART</strong>
                     <small>Открыть категорию ↗</small>
                 </button>
 
-                <button class="category" onclick="showCategory('TURBO')">
+                <button type="button" class="category" data-category="TURBO">
                     <span>02</span>
                     <strong>TURBO</strong>
                     <small>Открыть категорию ↗</small>
@@ -45,6 +45,6 @@
         <footer>PaFosaNeBudet © 2026</footer>
     </main>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=5"></script>
 </body>
 </html>
