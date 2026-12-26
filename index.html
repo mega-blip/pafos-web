@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PaFosaNeBudet</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+    <main class="app">
+        <header>
+            <div class="logo">PaFosa<span>NeBudet</span></div>
+            <div class="status">● ONLINE</div>
+        </header>
+
+        <section class="hero">
+            <p class="subtitle">WELCOME TO</p>
+            <h1>PaFosa<br><span>NeBudet.</span></h1>
+            <p class="description">
+                Добро пожаловать в наше пространство.
+            </p>
+        </section>
+
+        <section class="catalog">
+            <h2>Категории</h2>
+
+            <div class="categories">
+                <button class="category" onclick="showCategory('SMART')">
+                    <span>01</span>
+                    <strong>SMART</strong>
+                    <small>Открыть категорию ↗</small>
+                </button>
+
+                <button class="category" onclick="showCategory('TURBO')">
+                    <span>02</span>
+                    <strong>TURBO</strong>
+                    <small>Открыть категорию ↗</small>
+                </button>
+            </div>
+
+            <div id="result"></div>
+        </section>
+
+        <footer>PaFosaNeBudet © 2026</footer>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

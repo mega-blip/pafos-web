@@ -1,0 +1,170 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #080B12;
+    color: #FFFFFF;
+    font-family: Arial, sans-serif;
+}
+
+.app {
+    max-width: 500px;
+    margin: auto;
+    padding: 25px 20px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.logo span {
+    color: #438BFF;
+}
+
+.status {
+    color: #438BFF;
+    font-size: 11px;
+}
+
+.hero {
+    margin-top: 85px;
+}
+
+.subtitle {
+    color: #438BFF;
+    letter-spacing: 4px;
+    font-size: 11px;
+}
+
+h1 {
+    font-size: 54px;
+    margin-top: 15px;
+    line-height: 1.05;
+}
+
+h1 span {
+    color: #438BFF;
+}
+
+.description {
+    color: #8791A5;
+    margin-top: 18px;
+    font-size: 14px;
+}
+
+.catalog {
+    margin-top: 65px;
+}
+
+h2 {
+    font-size: 21px;
+    margin-bottom: 20px;
+}
+
+.categories {
+    display: grid;
+    gap: 14px;
+}
+
+.category {
+    background: #111827;
+    border: 1px solid #263957;
+    border-radius: 17px;
+    padding: 23px;
+    color: white;
+    text-align: left;
+    cursor: pointer;
+}
+
+.category span {
+    display: block;
+    color: #438BFF;
+    margin-bottom: 15px;
+}
+
+.category strong {
+    display: block;
+    font-size: 23px;
+}
+
+.category small {
+    display: block;
+    color: #8995AA;
+    margin-top: 10px;
+}
+
+#result {
+    margin-top: 20px;
+    color: #438BFF;
+}
+
+footer {
+    margin-top: 90px;
+    text-align: center;
+    color: #566176;
+    font-size: 11px;
+}
+
+.category-page {
+    animation: appear 0.3s ease;
+}
+
+.back-button {
+    background: #17243A;
+    color: #60A5FA;
+    border: 1px solid #263957;
+    padding: 12px 18px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    cursor: pointer;
+}
+
+.category-page h2 {
+    font-size: 32px;
+    margin: 15px 0 25px;
+}
+
+.demo-card {
+    background: #111827;
+    border: 1px solid #263957;
+    border-radius: 17px;
+    padding: 22px;
+    margin-bottom: 14px;
+}
+
+.demo-card span {
+    color: #438BFF;
+    font-size: 12px;
+}
+
+.demo-card h3 {
+    margin: 12px 0;
+    font-size: 20px;
+}
+
+.demo-card p {
+    color: #8995AA;
+    font-size: 13px;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
