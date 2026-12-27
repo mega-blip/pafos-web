@@ -209,7 +209,9 @@ async def main():
     logging.info("HTTP server started on port %s", PORT)
 
     try:
-        await dp.start_polling(bot)
+        await bot.delete_webhook(drop_pending_updates=False)
+logging.info("🔥 БОТ ЗАПУЩЕН И ЖДЁТ КОМАНДЫ")
+await dp.start_polling(bot)
     finally:
         await runner.cleanup()
         await bot.session.close()
