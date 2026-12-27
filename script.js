@@ -447,11 +447,20 @@ function showStatus(message, type = "") {
     banner.textContent = message;
 }
 
-function submitOrder() {
+
+async function submitOrder() {
     if (orderSending) return;
 
     if (!currentOrder.category || !currentOrder.flavor) {
         alert("Сначала выберите категорию и вкус.");
+        return;
+    }
+
+    if (!tg || !tg.initData) {
+        showStatus(
+            "Открой каталог через Telegram, чтобы оформить заказ.",
+            "error"
+        );
         return;
     }
 
@@ -465,7 +474,11 @@ function submitOrder() {
         const input = document.getElementById("metro-input");
         const matched = currentOrder.selectedStation;
 
-        if (!matched || matched.station.toLowerCase() !== input?.value.trim().toLowerCase()) {
+        if (
+            !matched ||
+            matched.station.toLowerCase() !==
+            input?.value.trim().toLowerCase()
+        ) {
             showStatus("Выберите станцию из списка.", "error");
             return;
         }
@@ -486,22 +499,64 @@ function submitOrder() {
         line,
         line_name: lineName,
         extra_price: extraPrice,
-        comment: document.getElementById("order-comment")?.value.trim() || "Без комментария"
+        comment:
+            document.getElementById("order-comment")?.value.trim() ||
+            "Без комментария"
     };
 
     const button = document.getElementById("submit-order-btn");
 
-    console.log("TELEGRAM:", tg);
-    console.log("PAYLOAD:", payload);
-
-    showStatus("Нажатие зарегистрировано. Проверяем отправку.", "done");
-
-    orderSending = false;
+    orderSending = true;
 
     if (button) {
-        button.disabled = false;
-        button.textContent = "Оформить заказ";
+        button.disabled = true;
+        button.textContent = "Отправляем...";
     }
+
+    try {
+        const response = await fetch(
+            "https://snowy-unit-63b4.mega-289.workers.dev/order",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-Telegram-Init-Data": tg.initData
+                },
+                body: JSON.stringify(payload)
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.ok) {
+            throw new Error(
+                result.error || "Не удалось отправить заказ."
+            );
+        }
+
+        showStatus(
+            "✅ Заказ отправлен! Ожидайте, с вами скоро свяжутся.",
+            "done"
+        );
+
+    } catch (error) {
+        console.error("Ошибка отправки заказа:", error);
+
+        showStatus(
+            error.message || "Ошибка соединения. Попробуйте ещё раз.",
+            "error"
+        );
+
+    } finally {
+        orderSending = false;
+
+        if (button) {
+            button.disabled = false;
+            button.textContent = "Оформить заказ";
+        }
+    }
+}
+
 }
 function goHome() {
     if (!result) return;
