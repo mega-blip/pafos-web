@@ -447,7 +447,7 @@ function showStatus(message, type = "") {
     banner.textContent = message;
 }
 
-function submitOrder() {
+function submitOrder() function submitOrder() {
     if (orderSending) return;
 
     if (!currentOrder.category || !currentOrder.flavor) {
@@ -463,29 +463,19 @@ function submitOrder() {
 
     if (currentOrder.delivery === "delivery") {
         const input = document.getElementById("metro-input");
-        const inputValue = input?.value.trim() || "";
         const matched = currentOrder.selectedStation;
 
-        if (
-            !matched ||
-            matched.station.toLowerCase() !== inputValue.toLowerCase()
-        ) {
-            showStatus("Выберите станцию из выпадающего списка.", "error");
-            if (input) input.focus();
+        if (!matched || matched.station.toLowerCase() !== input?.value.trim().toLowerCase()) {
+            showStatus("Выберите станцию из списка.", "error");
             return;
         }
 
         metro = `м. ${matched.station}`;
         line = matched.line;
         lineName = matched.lineName;
-
         deliveryText = `Доставка до ${metro} (${line} ветка — ${lineName})`;
         extraPrice = 250;
     }
-
-    const comment =
-        document.getElementById("order-comment")?.value.trim() ||
-        "Без комментария";
 
     const payload = {
         category: currentOrder.category,
@@ -496,55 +486,23 @@ function submitOrder() {
         line,
         line_name: lineName,
         extra_price: extraPrice,
-        comment
+        comment: document.getElementById("order-comment")?.value.trim() || "Без комментария"
     };
 
     const button = document.getElementById("submit-order-btn");
 
-    orderSending = true;
+    console.log("TELEGRAM:", tg);
+    console.log("PAYLOAD:", payload);
+
+    showStatus("Нажатие зарегистрировано. Проверяем отправку.", "done");
+
+    orderSending = false;
 
     if (button) {
-        button.disabled = true;
-        button.textContent = "Отправляем...";
-    }
-
-    showStatus("Заявка сформирована. Передаём данные в Telegram...");
-
-    if (tg) {
-        try {
-            if (typeof tg.sendData !== "function") {
-                throw new Error("Telegram WebApp sendData недоступен");
-            }
-
-            tg.sendData(JSON.stringify(payload));
-
-            showStatus("Данные переданы Telegram. Ожидайте ответа.", "done");
-        } catch (error) {
-            console.error("Ошибка отправки заказа:", error);
-
-            orderSending = false;
-
-            if (button) {
-                button.disabled = false;
-                button.textContent = "Оформить заказ";
-            }
-
-            showStatus("Не удалось передать заявку. Попробуйте ещё раз.", "error");
-        }
-    } else {
-        console.log("Тестовый заказ:", payload);
-
-        showStatus("Тестовая заявка сформирована. Telegram не открыт.", "done");
-
-        orderSending = false;
-
-        if (button) {
-            button.disabled = false;
-            button.textContent = "Оформить заказ";
-        }
+        button.disabled = false;
+        button.textContent = "Оформить заказ";
     }
 }
-
 function goHome() {
     if (!result) return;
 
