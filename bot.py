@@ -43,13 +43,18 @@ WEBAPP_ORIGIN = (
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
 
+def build_start_keyboard():
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text="📱 Открыть каталог",
+                    web_app=WebAppInfo(url=WEBAPP_URL),
+                )
+            ]
+        ]
+    )
 
-from aiogram.types import (
-    Message,
-    WebAppInfo,
-    InlineKeyboardButton,
-    InlineKeyboardMarkup,
-)
 
 @dp.message(CommandStart())
 async def cmd_start(message):
