@@ -557,7 +557,6 @@ async function submitOrder() {
     }
 }
 
-}
 function goHome() {
     if (!result) return;
 
