@@ -447,7 +447,7 @@ function showStatus(message, type = "") {
     banner.textContent = message;
 }
 
-function submitOrder() function submitOrder() {
+function submitOrder() {
     if (orderSending) return;
 
     if (!currentOrder.category || !currentOrder.flavor) {
