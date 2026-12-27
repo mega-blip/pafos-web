@@ -13,11 +13,10 @@ from aiohttp import web
 from aiogram import Bot, Dispatcher
 from aiogram.filters import CommandStart
 from aiogram.types import (
+    Message,
+    WebAppInfo,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
-    KeyboardButton,
-    ReplyKeyboardMarkup,
-    WebAppInfo,
 )
 from dotenv import load_dotenv
 
@@ -45,45 +44,22 @@ bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
 
 
-def build_start_keyboard():
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [
-                InlineKeyboardButton(
-                    text="📱 Открыть каталог",
-                    web_app=WebAppInfo(url=WEBAPP_URL),
-                )
-            ]
-        ]
-    )
-
-
-def build_reply_keyboard():
-    return ReplyKeyboardMarkup(
-        keyboard=[
-            [
-                KeyboardButton(
-                    text="Открыть каталог",
-                    web_app=WebAppInfo(url=WEBAPP_URL),
-                )
-            ]
-        ],
-        resize_keyboard=True,
-    )
-
+from aiogram.types import (
+    Message,
+    WebAppInfo,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+)
 
 @dp.message(CommandStart())
 async def cmd_start(message):
     await message.answer(
-        "Добро пожаловать!\n\n"
-        "Выбирай категорию и вкус в нашем каталоге. "
-        "Оформить заказ можно прямо здесь.",
+        "🔥 ДОБРО ПОЖАЛОВАТЬ В PaFosaNeBudet!\n\n"
+        "Рады видеть тебя!\n"
+        "Здесь ты найдёшь наш актуальный каталог.\n"
+        "Выбирай категорию и знакомься с ассортиментом.\n\n"
+        "👇 Нажимай кнопку ниже, чтобы открыть каталог:",
         reply_markup=build_start_keyboard(),
-    )
-
-    await message.answer(
-        "Или открой каталог кнопкой снизу 👇",
-        reply_markup=build_reply_keyboard(),
     )
 
 
