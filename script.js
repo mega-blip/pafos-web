@@ -138,7 +138,6 @@ const METRO_STATIONS = [
     color: LINES[line]?.color || "#438BFF"
 }));
 
-
 let currentOrder = {
     category: "",
     flavor: "",
@@ -150,6 +149,8 @@ const result = document.getElementById("result");
 const categoriesElement = document.getElementById("categories");
 const catalogTitle = document.getElementById("catalog-title");
 
+let orderSending = false;
+
 function escapeHtml(value) {
     return String(value)
         .replace(/&/g, "&amp;")
@@ -160,7 +161,11 @@ function escapeHtml(value) {
 }
 
 function showCategory(category) {
-    const items = catalogData[category] || [];
+    if (!catalogData[category] || !result) return;
+
+    orderSending = false;
+
+    const items = catalogData[category];
 
     result.innerHTML = `
         <div class="category-page">
@@ -184,11 +189,15 @@ function showCategory(category) {
         </div>
     `;
 
-    catalogTitle.style.display = "none";
-    categoriesElement.style.display = "none";
+    if (catalogTitle) catalogTitle.style.display = "none";
+    if (categoriesElement) categoriesElement.style.display = "none";
 }
 
 function openOrder(category, flavor) {
+    if (!catalogData[category]?.includes(flavor) || !result) return;
+
+    orderSending = false;
+
     currentOrder = {
         category,
         flavor,
@@ -206,7 +215,6 @@ function openOrder(category, flavor) {
             <h2>${escapeHtml(flavor)}</h2>
 
             <div class="order-box">
-
                 <p class="order-label">Способ получения</p>
 
                 <button type="button"
@@ -271,16 +279,16 @@ function openOrder(category, flavor) {
                     Оформить заказ
                 </button>
 
-                <div class="status-banner" id="status-banner">
-                    Продавец скоро с вами свяжется.
-                </div>
-
+                <div class="status-banner" id="status-banner" hidden></div>
             </div>
         </div>
     `;
 }
 
 function selectDelivery(type) {
+    if (orderSending) return;
+    if (type !== "pickup" && type !== "delivery") return;
+
     currentOrder.delivery = type;
     currentOrder.selectedStation = null;
 
@@ -289,28 +297,32 @@ function selectDelivery(type) {
     const metroWrap = document.getElementById("metro-wrap");
     const banner = document.getElementById("status-banner");
 
+    if (!pickup || !delivery || !metroWrap) return;
+
     pickup.classList.toggle("active", type === "pickup");
     delivery.classList.toggle("active", type === "delivery");
 
     metroWrap.hidden = type !== "delivery";
 
-    if (type === "pickup") {
-        const input = document.getElementById("metro-input");
-        const suggestions = document.getElementById("metro-suggestions");
+    const input = document.getElementById("metro-input");
+    const suggestions = document.getElementById("metro-suggestions");
 
-        if (input) input.value = "";
-        if (suggestions) suggestions.hidden = true;
+    if (input) input.value = "";
+    if (suggestions) {
+        suggestions.hidden = true;
+        suggestions.innerHTML = "";
+    }
 
-        updateSelectedStationView();
+    updateSelectedStationView();
 
-        banner.hidden = false;
-        banner.className = "status-banner";
-        banner.textContent = "Продавец скоро с вами свяжется.";
-    } else {
+    if (banner) {
         banner.hidden = true;
+        banner.className = "status-banner";
+        banner.textContent = "";
+    }
 
-        const input = document.getElementById("metro-input");
-        if (input) input.focus();
+    if (type === "delivery" && input) {
+        input.focus();
     }
 }
 
@@ -332,6 +344,8 @@ function handleMetroInput(rawValue) {
 
     currentOrder.selectedStation = null;
     updateSelectedStationView();
+
+    if (!box) return;
 
     if (!query) {
         box.hidden = true;
@@ -381,6 +395,8 @@ function handleMetroInput(rawValue) {
 }
 
 function pickStation(index) {
+    if (orderSending) return;
+
     const station = METRO_STATIONS[index];
 
     if (!station) return;
@@ -390,8 +406,8 @@ function pickStation(index) {
     const input = document.getElementById("metro-input");
     const box = document.getElementById("metro-suggestions");
 
-    input.value = station.station;
-    box.hidden = true;
+    if (input) input.value = station.station;
+    if (box) box.hidden = true;
 
     updateSelectedStationView();
 }
@@ -421,7 +437,24 @@ function updateSelectedStationView() {
     element.hidden = false;
 }
 
+function showStatus(message, type = "") {
+    const banner = document.getElementById("status-banner");
+
+    if (!banner) return;
+
+    banner.hidden = false;
+    banner.className = "status-banner" + (type ? ` ${type}` : "");
+    banner.textContent = message;
+}
+
 function submitOrder() {
+    if (orderSending) return;
+
+    if (!currentOrder.category || !currentOrder.flavor) {
+        alert("Сначала выберите категорию и вкус.");
+        return;
+    }
+
     let metro = "м. Дмитровская";
     let line = "";
     let lineName = "";
@@ -431,11 +464,14 @@ function submitOrder() {
     if (currentOrder.delivery === "delivery") {
         const input = document.getElementById("metro-input");
         const inputValue = input?.value.trim() || "";
-
         const matched = currentOrder.selectedStation;
 
-        if (!matched || matched.station.toLowerCase() !== inputValue.toLowerCase()) {
-            alert("Пожалуйста, выберите станцию из выпадающего списка.");
+        if (
+            !matched ||
+            matched.station.toLowerCase() !== inputValue.toLowerCase()
+        ) {
+            showStatus("Выберите станцию из выпадающего списка.", "error");
+            if (input) input.focus();
             return;
         }
 
@@ -463,71 +499,97 @@ function submitOrder() {
         comment
     };
 
-    const banner = document.getElementById("status-banner");
     const button = document.getElementById("submit-order-btn");
 
-    if (button) button.disabled = true;
+    orderSending = true;
+
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Отправляем...";
+    }
+
+    showStatus("Заявка сформирована. Передаём данные в Telegram...");
 
     if (tg) {
         try {
+            if (typeof tg.sendData !== "function") {
+                throw new Error("Telegram WebApp sendData недоступен");
+            }
+
             tg.sendData(JSON.stringify(payload));
+
+            showStatus("Данные переданы Telegram. Ожидайте ответа.", "done");
         } catch (error) {
             console.error("Ошибка отправки заказа:", error);
 
-            if (button) button.disabled = false;
-            alert("Не удалось отправить заказ. Попробуйте ещё раз.");
+            orderSending = false;
+
+            if (button) {
+                button.disabled = false;
+                button.textContent = "Оформить заказ";
+            }
+
+            showStatus("Не удалось передать заявку. Попробуйте ещё раз.", "error");
         }
     } else {
-        if (banner) {
-            banner.hidden = false;
-            banner.className = "status-banner done";
-            banner.textContent = "Тестовый заказ сформирован.";
-        }
-
-        if (button) button.disabled = false;
-
         console.log("Тестовый заказ:", payload);
 
-        alert(
-            `Тест заказа:\n${payload.category} — ${payload.flavor}\n` +
-            `${payload.delivery_text}\n` +
-            `Доплата: ${payload.extra_price} ₽\n` +
-            `Комментарий: ${payload.comment}`
-        );
+        showStatus("Тестовая заявка сформирована. Telegram не открыт.", "done");
+
+        orderSending = false;
+
+        if (button) {
+            button.disabled = false;
+            button.textContent = "Оформить заказ";
+        }
     }
 }
 
 function goHome() {
+    if (!result) return;
+
+    orderSending = false;
+    currentOrder = {
+        category: "",
+        flavor: "",
+        delivery: "pickup",
+        selectedStation: null
+    };
+
     result.innerHTML = "";
 
-    catalogTitle.style.display = "block";
-    categoriesElement.style.display = "grid";
+    if (catalogTitle) catalogTitle.style.display = "block";
+    if (categoriesElement) categoriesElement.style.display = "grid";
 }
 
 // Единый обработчик нажатий
 document.addEventListener("click", event => {
-    const categoryButton = event.target.closest("[data-category]");
+    const target = event.target;
+
+    if (!(target instanceof Element)) return;
+
+    const categoryButton = target.closest("[data-category]");
 
     if (categoryButton && categoryButton.classList.contains("category")) {
         showCategory(categoryButton.dataset.category);
         return;
     }
 
-    const stationButton = event.target.closest("[data-station-index]");
+    const stationButton = target.closest("[data-station-index]");
 
     if (stationButton) {
         pickStation(Number(stationButton.dataset.stationIndex));
         return;
     }
 
-    const deliveryButton = event.target.closest("[data-delivery]");
+    const deliveryButton = target.closest("[data-delivery]");
 
     if (deliveryButton) {
         selectDelivery(deliveryButton.dataset.delivery);
         return;
     }
 
-    const actionButton = event.target.closest("[data-action]");
+    const actionButton = target.closest("[data-action]");
 
     if (!actionButton) return;
 
@@ -535,34 +597,32 @@ document.addEventListener("click", event => {
 
     if (action === "home") {
         goHome();
-    }
-
-    if (action === "back") {
+    } else if (action === "back") {
         showCategory(currentOrder.category);
-    }
-
-    if (action === "open-order") {
+    } else if (action === "open-order") {
         openOrder(
             actionButton.dataset.category,
             actionButton.dataset.flavor
         );
-    }
-
-    if (action === "submit") {
+    } else if (action === "submit") {
         submitOrder();
     }
 });
 
 // Обработчик ввода станции
 document.addEventListener("input", event => {
-    if (event.target.id === "metro-input") {
+    if (event.target?.id === "metro-input") {
         handleMetroInput(event.target.value);
     }
 });
 
 // Закрытие подсказок при клике вне поля
 document.addEventListener("click", event => {
-    const autocomplete = event.target.closest(".autocomplete");
+    const target = event.target;
+
+    if (!(target instanceof Element)) return;
+
+    const autocomplete = target.closest(".autocomplete");
 
     if (!autocomplete) {
         const box = document.getElementById("metro-suggestions");
@@ -570,8 +630,3 @@ document.addEventListener("click", event => {
         if (box) box.hidden = true;
     }
 });
-
-if (tg) {
-    tg.ready();
-    tg.expand();
-}
